@@ -214,7 +214,7 @@ void keyPressed() {
   if (key == 'p' || key == 'P') {
     isPaused = !isPaused;
   }
-  if (!isPaused && !transition) {
+  if (!isPaused && !transition && !isDead) {
     if (key == 'a' || key == 'A' || key == 'd'|| key == 'D'||key == 'w'||
       key == 'W'||key == 's'|| key == 'S') {
       player.pressed = true;
