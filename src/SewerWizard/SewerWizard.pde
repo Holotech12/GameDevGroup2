@@ -6,7 +6,7 @@ ArrayList<Enemy> enemies = new ArrayList<Enemy>();
 ArrayList<Projectile> playerProj = new ArrayList<Projectile>();
 int score = 0, clickCount = 0, hitTime;
 int lvl = 1;
-boolean isPaused = false, startScreen = true;
+boolean isPaused = false, startScreen = true, isDead = false;
 boolean transition = false;
 Timer wProj, castCount;
 Item item;
@@ -93,7 +93,14 @@ void draw() {
     text("Press any key to start", width/2, height/2+100);
   } else {
     background(bg);
-    if (!isPaused && !transition) {
+    if (!isPaused && !transition && !isDead) {
+      fill(100, 0,0);
+      rectMode(CORNER);
+      rect(20,20, 200, 30);
+      fill(0, 100,0);
+      rectMode(CORNER);
+      rect(20,20, player.health * 4, 30);
+      // healthbar
       player.updatePosition();
       player.display();
       item.display();
@@ -142,6 +149,10 @@ void draw() {
         
       }
     }
+    if (player.health <= 0){
+      isDead = true;
+      deathScreen();
+    }
     player.display();
     for (Enemy e : enemies) {
       e.display();
@@ -149,7 +160,7 @@ void draw() {
     for (Projectile p : playerProj) {
       p.display();
     }
-    infoPanel();
+    //infoPanel();
     if (transition) {
       levelScreen();
     } else if (isPaused) {
@@ -177,6 +188,16 @@ void pauseScreen() {
   text("PAUSED", width/2, height/2 - 30);
   textSize(20);
   text("Press 'P' to Resume", width/2, height/2 + 30);
+}
+void deathScreen(){
+  fill(0, 0, 0, 180);
+  rectMode(CORNER);
+  rect(0, 0, width, height);
+  fill(255);
+  textAlign(CENTER, CENTER);
+  textSize(48);
+  fill(100,0,0);
+  text("Game Over", width/2, height/2 + 30);
 }
 void keyPressed() {
   if (startScreen){
