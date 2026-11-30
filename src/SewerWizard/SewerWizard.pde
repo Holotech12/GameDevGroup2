@@ -149,10 +149,7 @@ void draw() {
         
       }
     }
-    if (player.health <= 0){
-      isDead = true;
-      deathScreen();
-    }
+   
     player.display();
     for (Enemy e : enemies) {
       e.display();
@@ -166,9 +163,14 @@ void draw() {
     } else if (isPaused) {
       pauseScreen();
     }
+    if (player.health <= 0){
+     isDead = true;
+     deathScreen();
+    }
   }
 }
 void levelScreen() {
+  rectMode(CORNER);
   fill(0, 0, 0, 200);
   rect(0, 0, width, height);
   fill(255);
@@ -180,6 +182,7 @@ void levelScreen() {
 }
 
 void pauseScreen() {
+  rectMode(CORNER);
   fill(0, 0, 0, 180);
   rect(0, 0, width, height);
   fill(255);
@@ -190,14 +193,14 @@ void pauseScreen() {
   text("Press 'P' to Resume", width/2, height/2 + 30);
 }
 void deathScreen(){
-  fill(0, 0, 0, 180);
   rectMode(CORNER);
+  fill(0, 0, 0, 180);
   rect(0, 0, width, height);
   fill(255);
   textAlign(CENTER, CENTER);
   textSize(48);
-  fill(100,0,0);
-  text("Game Over", width/2, height/2 + 30);
+  fill(100, 0, 0);
+  text("GAME OVER", width/2, height/2 - 30);
 }
 void keyPressed() {
   if (startScreen){
