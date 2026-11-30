@@ -1,6 +1,6 @@
 
 class Room {
-  int roomCount;
+  int roomCount, x, y;
   PImage bg;
   int choosingBg;
   //String [] coords = new String[4];
@@ -20,9 +20,20 @@ class Room {
       coords.add(new int[]{int(random(50, 750)), int(random(50, 550))});
       // if want to access coords  = coords.get(door number)[0 for x, 1 for y]
     }
+    x = coords.get(roomCount)[0];
+    y = coords.get(roomCount)[1];
   }
   void display(){
+    fill(200);
+    x = coords.get(roomCount)[0];
+    y = coords.get(roomCount)[1];
+    rect(x,y, 50, 50);
   }
-
+  boolean isFall(Wizard w){
+    float d = dist(x,y, w.pos.x, w.pos.y);
+    if(d<30){
+      return true;
+    }else{return false;}
+  }
 
 }
