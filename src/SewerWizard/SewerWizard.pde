@@ -13,6 +13,7 @@ Item item;
 PImage bg;
 Gif startscreen;
 Projectile proj;
+Room room;
 void setup() {
   size(800, 600);
   player = new Wizard(width/2, height/2, 0, this);
@@ -20,7 +21,9 @@ void setup() {
   castCount = new Timer(100);
   proj = new Projectile(200, 200, 5, 1, "player", this);
   item = new Item(100, 100);
-  bg = loadImage("gamebackgrounda.png");
+  room = new Room(0);
+  //bg = loadImage("gamebackgrounda.png");
+  bg = room.bgList[0];
   startscreen = new Gif(this, "startscreen.gif");
   startscreen.loop();
   for (int i =0; i<2; i++) {
@@ -28,6 +31,9 @@ void setup() {
   }
 }
 void startLevel(int currlev) {
+  if (currlev < 5){
+    bg = room.bgList[currlev-1];
+  }
   enemies.clear();
   playerProj.clear();
   if (player == null) {
@@ -35,7 +41,7 @@ void startLevel(int currlev) {
   } else {
     player.pos.set(width/2, height/2);
   }
-  int enemyCount =currlev - 1; // Level 1 = 2 bugs, Level 2 = 4 bugs.
+  int enemyCount = currlev - 1; // Level 1 = 2 bugs, Level 2 = 4 bugs.
   for (int i = 0; i < enemyCount; i++) {
     float rx = random(width);
     float ry = random(height);
@@ -126,8 +132,14 @@ void draw() {
       }
       // Check if all enemies in the current level are defeated
       if (enemies.size() == 0) {
-        lvl++;
-        startLevel(lvl);
+        room.display();
+        if (room.isFall(player)){
+          room.roomCount ++;
+          //bg = room.bgList[room.roomCount];
+          lvl++;
+          startLevel(lvl);
+        }
+        
       }
     }
     player.display();
