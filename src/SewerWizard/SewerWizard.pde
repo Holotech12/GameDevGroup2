@@ -4,10 +4,8 @@ import gifAnimation.*;
 Wizard player;
 ArrayList<Enemy> enemies = new ArrayList<Enemy>();
 ArrayList<Projectile> playerProj = new ArrayList<Projectile>();
-int score = 0, clickCount = 0, hitTime;
-int lvl = 1;
-boolean isPaused = false, startScreen = true, isDead = false;
-boolean transition = false;
+int score = 0, clickCount = 0, hitTime, lvl=1;
+boolean isPaused = false, startScreen = true, isDead = false, menu=false, transition = false;
 Timer wProj, castCount;
 Item item;
 PImage bg;
@@ -21,7 +19,7 @@ void setup() {
   wProj = new Timer(750);
   castCount = new Timer(100);
   proj = new Projectile(200, 200, 5, 1, "player", this);
-  item = new Item(100, 100, 1, "ee", this);
+  //item = new Item(100, 100, 1, "ee", this);
   room = new Room(0);
   slime = new Slime(int(random(width)), int(random(height)), 5);
   //bg = loadImage("gamebackgrounda.png");
@@ -92,7 +90,10 @@ void draw() {
     textAlign(CENTER, CENTER);
     textSize(32);
     fill(255);
-    text("Press any key to start", width/2, height/2+100);
+    text("Press any key to continue", width/2, height/2+100);
+  } else if (menu){
+    background(0);
+    screen('m');
   } else {
     background(bg);
     if (!isPaused && !transition && !isDead) {
@@ -189,6 +190,12 @@ void screen(char type) {
     fill(100, 0, 0);
     text("GAME OVER", width/2, height/2 - 30);
     break;
+  case 'm':
+    text("WASD and arrow keys to move", width/2, height/2-120);
+    text("Left click to shoot a projectile",width/2,height/2-60);
+    text("Press the key 'P' to pause the game", width/2,height/2);
+    text("Press 'C' to start the game", width/2, height/2-210);
+    break;
   }
 }
 
@@ -196,6 +203,10 @@ void keyPressed() {
   if (startScreen) {
     startScreen = false;
     startscreen.stop();
+    menu=true;
+  }
+  if (menu && key == 'c'){
+    menu=false;
   }
   if (transition && key == ' ') {
     transition = false;
