@@ -103,8 +103,8 @@ void draw() {
       // healthbar
       player.updatePosition();
       player.display();
-      item.display();
-      proj.display();
+      //item.display();
+      //proj.display();
       player.stayOnScreen();
       //  // Update and draw all enemies
       for (int i = enemies.size() - 1; i >= 0; i--) {
