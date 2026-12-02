@@ -1,18 +1,25 @@
 // Paul Rets
-import gifAnimation.*;
 class Item {
   // Member
-  int x, y, size, frame;
-  char a, b, c, d, e, f, g, h, i, j, k;
+  int x, y, size;
   String type;
-  Gif item;
   // Constructor
-  Item(int x, int y, int frame, String type, PApplet parent) {
+  Item(int x, int y) {
     this.x = x;
     this.y = y;
-    this.frame = frame;
-    this.type = type;
-    item = new Gif(parent, "item.gif");
+  }
+  void grese() {
+    float r = int(random(1, 5));
+    if (r==1) {
+    } else if (r==2) {
+      
+    } else if (r==3) {
+      
+    } else if (r==4) {
+      
+    } else if (r==5) {
+      
+    }
   }
 
 
@@ -24,7 +31,6 @@ class Item {
       return false;
     }
   }
-  void display(){
-  
+  void display() {
   }
 }
