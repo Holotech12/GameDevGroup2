@@ -1,9 +1,11 @@
 // Paul Rets
+import gifAnimation.*;
 class Item {
   // Member
-  int x, y, size;
+  int x, y, size, frame;
   char a, b, c, d, e, f, g, h, i, j, k;
   String type;
+  Gif item;
   // Constructor
   Item(int x, int y, int frame, String type, PApplet parent) {
     this.x = x;
