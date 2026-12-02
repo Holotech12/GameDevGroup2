@@ -14,14 +14,16 @@ PImage bg;
 Gif startscreen;
 Projectile proj;
 Room room;
+Enemy slime;
 void setup() {
   size(800, 600);
   player = new Wizard(width/2, height/2, 0, this);
   wProj = new Timer(750);
   castCount = new Timer(100);
   proj = new Projectile(200, 200, 5, 1, "player", this);
-  item = new Item(100, 100);
+  item = new Item(100, 100, 1, "ee", this);
   room = new Room(0);
+  slime = new Slime(int(random(width)), int(random(height)), 5);
   //bg = loadImage("gamebackgrounda.png");
   bg = room.bgList[0];
   startscreen = new Gif(this, "startscreen.gif");
@@ -31,7 +33,7 @@ void setup() {
   }
 }
 void startLevel(int currlev) {
-  if (currlev < 5){
+  if (currlev < 5) {
     bg = room.bgList[currlev-1];
   }
   enemies.clear();
@@ -94,17 +96,8 @@ void draw() {
   } else {
     background(bg);
     if (!isPaused && !transition && !isDead) {
-      fill(100, 0,0);
-      rectMode(CORNER);
-      rect(20,20, 200, 30);
-      fill(0, 100,0);
-      rectMode(CORNER);
-      rect(20,20, player.health * 4, 30);
-      // healthbar
       player.updatePosition();
       player.display();
-      //item.display();
-      //proj.display();
       player.stayOnScreen();
       //  // Update and draw all enemies
       for (int i = enemies.size() - 1; i >= 0; i--) {
@@ -140,16 +133,15 @@ void draw() {
       // Check if all enemies in the current level are defeated
       if (enemies.size() == 0) {
         room.display();
-        if (room.isFall(player)){
+        if (room.isFall(player)) {
           room.roomCount ++;
           //bg = room.bgList[room.roomCount];
           lvl++;
           startLevel(lvl);
         }
-        
       }
     }
-   
+
     player.display();
     for (Enemy e : enemies) {
       e.display();
@@ -157,53 +149,51 @@ void draw() {
     for (Projectile p : playerProj) {
       p.display();
     }
-    //infoPanel();
-    if (transition) {
-      levelScreen();
-    } else if (isPaused) {
-      pauseScreen();
+    slime.display();
+    slime.track(player.pos);
+    slime.drawTrail();
+    if (slime.trailHit(player.pos, 64)) {
+      player.health -= 2;
     }
-    if (player.health <= 0){
-     isDead = true;
-     deathScreen();
+    infoPanel();
+    if (transition) {
+      screen('l');
+    } else if (isPaused) {
+      screen('p');
+    }
+    if (player.health <= 0) {
+      isDead = true;
+      screen('d');
     }
   }
 }
-void levelScreen() {
+void screen(char type) {
   rectMode(CORNER);
   fill(0, 0, 0, 200);
   rect(0, 0, width, height);
   fill(255);
   textAlign(CENTER, CENTER);
   textSize(48);
-  text("LEVEL " + lvl, width/2, height/2 - 40);
-  textSize(22);
-  text("Press SPACE or CLICK to start", width/2, height/2 + 30);
+  switch (type) {
+  case 'l':
+    text("LEVEL " + lvl, width/2, height/2 - 40);
+    textSize(22);
+    text("Press SPACE or CLICK to start", width/2, height/2 + 30);
+    break;
+  case 'p':
+    text("PAUSED", width/2, height/2 - 30);
+    textSize(20);
+    text("Press 'P' to Resume", width/2, height/2 + 30);
+    break;
+  case 'd':
+    fill(100, 0, 0);
+    text("GAME OVER", width/2, height/2 - 30);
+    break;
+  }
 }
 
-void pauseScreen() {
-  rectMode(CORNER);
-  fill(0, 0, 0, 180);
-  rect(0, 0, width, height);
-  fill(255);
-  textAlign(CENTER, CENTER);
-  textSize(48);
-  text("PAUSED", width/2, height/2 - 30);
-  textSize(20);
-  text("Press 'P' to Resume", width/2, height/2 + 30);
-}
-void deathScreen(){
-  rectMode(CORNER);
-  fill(0, 0, 0, 180);
-  rect(0, 0, width, height);
-  fill(255);
-  textAlign(CENTER, CENTER);
-  textSize(48);
-  fill(100, 0, 0);
-  text("GAME OVER", width/2, height/2 - 30);
-}
 void keyPressed() {
-  if (startScreen){
+  if (startScreen) {
     startScreen = false;
     startscreen.stop();
   }
@@ -233,12 +223,19 @@ void keyReleased() {
   player.setControls(key, keyCode, false);
 }
 void infoPanel() {
-  fill(127, 127);
+  fill(100, 0, 0);
   rectMode(CORNER);
-  rect(0, 0, width, 40);
-  fill(255);
-  textSize(24);
-  textAlign(CORNER, CORNER);
-  text("Score: " + score, 20, 35);
-  text("Health: " + player.health, 300, 35);
+  rect(20, 20, 200, 30);
+  fill(0, 100, 0);
+  rectMode(CORNER);
+  rect(20, 20, player.health * 4, 30);
+  // healthbar
+  //fill(127, 127);
+  //rectMode(CORNER);
+  //rect(0, 0, width, 40);
+  //fill(255);
+  //textSize(24);
+  //textAlign(CORNER, CORNER);
+  //text("Score: " + score, 20, 35);
+  //text("Health: " + player.health, 300, 35);
 }
