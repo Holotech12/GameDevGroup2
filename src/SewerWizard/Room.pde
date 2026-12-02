@@ -1,7 +1,7 @@
 
 class Room {
   int roomCount, x, y;
-  PImage bg;
+  PImage bg, hole;
   int choosingBg;
   //String [] coords = new String[4];
   ArrayList<int[]> coords = new ArrayList<>();
@@ -10,6 +10,7 @@ class Room {
   PImage [] roomList = new PImage[4];
   Room(int roomCount){
     this.roomCount = roomCount;
+    hole = loadImage("hole.png");
     for (int i = 0; i < 4; i++){
       choosingBg = int(random(1,3));
       if (choosingBg == 1){
@@ -27,7 +28,8 @@ class Room {
     fill(200);
     x = coords.get(roomCount)[0];
     y = coords.get(roomCount)[1];
-    rect(x,y, 50, 50);
+    image(hole, x, y);
+    //rect(x,y, 50, 50);
   }
   boolean isFall(Wizard w){
     float d = dist(x,y, w.pos.x, w.pos.y);
