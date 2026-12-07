@@ -131,14 +131,11 @@ class Slime extends Enemy {
     this.y = y;
     this.lvl = lvl;
     health = lvl*20;
-    speed = lvl/2;
+    speed = 2;
     pos = new PVector(x, y);
     size = 100;
     skull = loadImage("enemy.png");
     cooldown.start();
     dmg = lvl*2;
-    dashSpeed = speed*3;
-    dashFrms = 0;
-    dashMaxFrms = 30;
   }
 }
