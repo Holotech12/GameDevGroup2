@@ -1,7 +1,7 @@
 //Torbjorn Harvey
 import gifAnimation.*;
 class Enemy {
-  boolean isDashing = false, attacking;
+  boolean isDashing = false, attacking, isTrailing;
   PVector pos, dashDir;
   int x, y, size, speed, dashSpeed, dashFrms, dashMaxFrms, health, lvl, dmg, fireTime;
   ArrayList<PVector> trail = new ArrayList<PVector>();
@@ -10,7 +10,9 @@ class Enemy {
   ArrayList<Projectile> enemyProj = new ArrayList<Projectile>();
   PImage skull;
   Timer cooldown = new Timer(1300);
+  Timer damageCd = new Timer(1000);
   Timer trailCd = new Timer(1000);
+  Timer trailDuration = new Timer(1000);
   Enemy() {
   }
   void track(PVector target) {
@@ -34,8 +36,8 @@ class Enemy {
   }
   boolean canAttack(Wizard w) {
     float d = dist(pos.x, pos.y, w.pos.x, w.pos.y);
-    println("distance from player: " + d);
-    if (d<=200 && cooldown.isFinished()) {
+    //println("distance from player: " + d);
+    if (d<=200 && cooldown.isFinished() && !isTrailing) {
       return true;
     } else {
       return false;
@@ -53,6 +55,7 @@ class Enemy {
   void display() {
     imageMode(CENTER);
     image(skull, pos.x, pos.y);
+    drawTrail();
     if (enemyProj.size() > 0) {
       for (int j =0; j <enemyProj.size(); j++) {
         attacking = true;
@@ -67,15 +70,29 @@ class Enemy {
     //fill(255, 100, 100);
     //ellipse(pos.x, pos.y, size, size);
   }
-  void drawTrail() {
-    if (trail.size() < maxTrailLength) {
-      trail.add(pos.copy());
+  void startTrailAttack() {
+    if (!isTrailing && trailCd.isFinished()) {
+      trail.clear();         // Wipe any leftover points from the last attack
+      isTrailing = true;
+      trailDuration.start(); // Start counting down how long the trail lasts
     }
-    // 3. Draw each item in the trail
-    fill(255, 100, 100, 150);
-    noStroke();
-    for (PVector node : trail) {
-      ellipse(node.x, node.y, trailRadius * 2, trailRadius * 2);
+  }
+  void drawTrail() {
+    if (isTrailing) {
+      if (trail.size() < maxTrailLength) {
+        trail.add(pos.copy());
+      }
+      // draw each item in the trail
+      fill(255, 100, 100, 150);
+      noStroke();
+      for (PVector node : trail) {
+        ellipse(node.x, node.y, trailRadius * 2, trailRadius * 2);
+      }
+      if (trailDuration.isFinished()) {
+        isTrailing = false;
+        trail.clear();
+        trailCd.start();
+      }
     }
   }
   boolean isOffScreen() {
@@ -89,8 +106,8 @@ class Enemy {
     for (PVector node : trail) {
       float distance = PVector.dist(playerPos, node);
       // Check if the distance is less than the two radii combined
-      if (distance < playerRadius + trailRadius + 15 && trailCd.isFinished()) {
-        trailCd.start();
+      if (distance < playerRadius + trailRadius + 15 && damageCd.isFinished()) {
+        damageCd.start();
         return true;
       }
     }
@@ -111,7 +128,7 @@ class Spider extends Enemy {
     skull = loadImage("enemy.png");
     cooldown.start();
     dmg = lvl*2;
-    dashSpeed = speed*3;  
+    dashSpeed = speed*3;
     dashFrms = 0;
     dashMaxFrms = 30;
   }
@@ -137,5 +154,15 @@ class Slime extends Enemy {
     skull = loadImage("enemy.png");
     cooldown.start();
     dmg = lvl*2;
+    trailCd.start();
+  }
+  @Override
+    void attack(Wizard w) {
+    if (!isTrailing && trailCd.isFinished()) {
+      trail.clear();         // Wipe any leftover points from the last attack
+      isTrailing = true;
+      trailDuration.start(); // Start counting down how long the trail lasts
+      cooldown.start();
+    }
   }
 }
