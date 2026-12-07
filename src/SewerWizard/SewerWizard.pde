@@ -4,11 +4,11 @@ import gifAnimation.*;
 Wizard player;
 ArrayList<Enemy> enemies = new ArrayList<Enemy>();
 ArrayList<Projectile> playerProj = new ArrayList<Projectile>();
-int score = 0, clickCount = 0, hitTime, lvl=1;
-boolean isPaused = false, startScreen = true, isDead = false, menu=false, transition = false;
+int score = 0, clickCount = 0, hitTime, lvl = 1;
+boolean isPaused = false, startScreen = true, isDead = false, transition = false, menu=false;
+PImage bg;
 Timer wProj, castCount;
 Item item;
-PImage bg;
 Gif startscreen;
 Projectile proj;
 Room room;
@@ -19,10 +19,9 @@ void setup() {
   wProj = new Timer(750);
   castCount = new Timer(100);
   proj = new Projectile(200, 200, 5, 1, "player", this);
-  //item = new Item(100, 100, 1, "ee", this);
+  item = new Item(100, 100, 1, "ee", this);
   room = new Room(0);
   slime = new Slime(int(random(width)), int(random(height)), 5);
-  //bg = loadImage("gamebackgrounda.png");
   bg = room.bgList[0];
   startscreen = new Gif(this, "startscreen.gif");
   startscreen.loop();
@@ -70,7 +69,7 @@ void mousePressed() {
   if (player.freezeFrame == 2) {
     playery -=60;
   }
-  if (player.freezeFrame ==3) {
+  if (player.freezeFrame == 3) {
     playery +=60;
   }
   if (clickCount == 1) {
@@ -90,13 +89,10 @@ void draw() {
     textAlign(CENTER, CENTER);
     textSize(32);
     fill(255);
-    text("Press any key to continue", width/2, height/2+100);
-  } else if (menu){
-    background(0);
-    screen('m');
+    text("Press any key to enter", width/2, height/2+100);
   } else {
     background(bg);
-    if (!isPaused && !transition && !isDead) {
+    if (!isPaused && !transition && !isDead && !menu) {
       player.updatePosition();
       player.display();
       player.stayOnScreen();
@@ -107,8 +103,6 @@ void draw() {
         //e.attack();
         if (e.canAttack(player) == true) {
           e.attack(player);
-          //e.fire();
-          //  println("attacked for " + e.dmg + " damage");
         }
         if (player.isHit(e) && millis() - hitTime >= 1000) {
           hitTime = millis();
@@ -142,8 +136,6 @@ void draw() {
         }
       }
     }
-
-    player.display();
     for (Enemy e : enemies) {
       e.display();
     }
@@ -161,6 +153,8 @@ void draw() {
       screen('l');
     } else if (isPaused) {
       screen('p');
+    } else if (menu) {
+      screen('m');
     }
     if (player.health <= 0) {
       isDead = true;
@@ -177,24 +171,16 @@ void screen(char type) {
   textSize(48);
   switch (type) {
   case 'l':
-    text("LEVEL " + lvl, width/2, height/2 - 40);
-    textSize(22);
-    text("Press SPACE or CLICK to start", width/2, height/2 + 30);
+    level();
     break;
   case 'p':
-    text("PAUSED", width/2, height/2 - 30);
-    textSize(20);
-    text("Press 'P' to Resume", width/2, height/2 + 30);
+    paused();
     break;
   case 'd':
-    fill(100, 0, 0);
-    text("GAME OVER", width/2, height/2 - 30);
+    death();
     break;
   case 'm':
-    text("WASD and arrow keys to move", width/2, height/2-120);
-    text("Left click to shoot a projectile",width/2,height/2-60);
-    text("Press the key 'P' to pause the game", width/2,height/2);
-    text("Press 'C' to start the game", width/2, height/2-210);
+    menu();
     break;
   }
 }
@@ -203,10 +189,12 @@ void keyPressed() {
   if (startScreen) {
     startScreen = false;
     startscreen.stop();
-    menu=true;
-  }
-  if (menu && key == 'c'){
-    menu=false;
+    menu = true;
+  } else if (menu) {
+    if (key==' ') {
+      menu = false;
+    }
+    return;
   }
   if (transition && key == ' ') {
     transition = false;
@@ -215,7 +203,7 @@ void keyPressed() {
   if (key == 'p' || key == 'P') {
     isPaused = !isPaused;
   }
-  if (!isPaused && !transition && !isDead) {
+  if (!isPaused && !transition && !isDead && !menu) {
     if (key == 'a' || key == 'A' || key == 'd'|| key == 'D'||key == 'w'||
       key == 'W'||key == 's'|| key == 'S') {
       player.pressed = true;
@@ -228,7 +216,27 @@ void keyPressed() {
     player.setControls(key, keyCode, true);
   }
 }
-
+void death() {
+  fill(100, 0, 0);
+  text("GAME OVER", width/2, height/2 - 30);
+}
+void paused() {
+  text("PAUSED", width/2, height/2 - 30);
+  textSize(20);
+  text("Press 'P' to Resume", width/2, height/2 + 30);
+}
+void level() {
+  text("LEVEL " + lvl, width/2, height/2 - 40);
+  textSize(22);
+  text("Press SPACE or CLICK to start", width/2, height/2 + 30);
+}
+void menu() {
+  textSize(24);
+  text("WASD or arrow keys to move", width/2, height/2 - 90);
+  text("Left click to fire projectile", width/2, height/2 - 30);
+  text("Press 'P' to pause", width/2, height/2 + 30);
+  text("Press SPACE to start", width/2, height/2 + 90);
+}
 void keyReleased() {
   player.pressed = false;
   player.setControls(key, keyCode, false);
@@ -241,12 +249,4 @@ void infoPanel() {
   rectMode(CORNER);
   rect(20, 20, player.health * 4, 30);
   // healthbar
-  //fill(127, 127);
-  //rectMode(CORNER);
-  //rect(0, 0, width, 40);
-  //fill(255);
-  //textSize(24);
-  //textAlign(CORNER, CORNER);
-  //text("Score: " + score, 20, 35);
-  //text("Health: " + player.health, 300, 35);
 }
