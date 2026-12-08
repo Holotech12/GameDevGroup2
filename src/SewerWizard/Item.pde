@@ -3,6 +3,8 @@ class Item {
   // Member
   int x, y, size;
   String type;
+  char a, b, c, d, e;
+  
   // Constructor
   Item(int x, int y) {
     this.x = x;
@@ -11,14 +13,15 @@ class Item {
   void grese() {
     float r = int(random(1, 5));
     if (r==1) {
+      type = "a";
     } else if (r==2) {
-      
+     type = "b";
     } else if (r==3) {
-      
+      type = "c";
     } else if (r==4) {
-      
+      type = "d";
     } else if (r==5) {
-      
+      type = "e";
     }
   }
 
@@ -32,5 +35,6 @@ class Item {
     }
   }
   void display() {
+    
   }
 }
