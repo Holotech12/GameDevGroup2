@@ -53,7 +53,7 @@ class Enemy {
   }
   void fire() {
     fireTime = millis();
-    enemyProj.add(new Projectile(pos.x, pos.y, 5, int(random(0, 4)), "enemy", SewerWizard.this));
+    enemyProj.add(new Projectile(pos.x, pos.y, 5, int(random(0, 4)), 1, "enemy", SewerWizard.this));
     cooldown.start();
   }
   void display() {
