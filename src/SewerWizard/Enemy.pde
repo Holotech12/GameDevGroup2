@@ -3,10 +3,12 @@ import gifAnimation.*;
 class Enemy {
   boolean isDashing = false, attacking, isTrailing;
   PVector pos, dashDir;
-  int x, y, size, speed, dashSpeed, dashFrms, dashMaxFrms, health, lvl, dmg, fireTime;
+  int x, y, size, speed, dashSpeed, dashFrms, dashMaxFrms, health, lvl, dmg, fireTime, orientation;
   ArrayList<PVector> trail = new ArrayList<PVector>();
-  int maxTrailLength = 50; // How many segments long the trail is
-  float trailRadius = 10;  // Size of each trail node for drawing and collision
+  Gif [] turnFrames = new Gif[4];
+  Gif currentFrame;
+  int maxTrailLength = 50; // max length
+  float trailRadius = 10;  // size of node
   ArrayList<Projectile> enemyProj = new ArrayList<Projectile>();
   PImage skull;
   Timer cooldown = new Timer(1300);
@@ -17,6 +19,7 @@ class Enemy {
   }
   void track(PVector target) {
     if (isDashing) {
+      orientation = getOrientation(target);
       PVector move = PVector.mult(dashDir, dashSpeed);
       pos.add(move);
       dashFrms++;
@@ -25,6 +28,7 @@ class Enemy {
       }
     } else {
       if (millis() - fireTime >= 1000) {
+        orientation = getOrientation(target);
         PVector dir = PVector.sub(target, pos);
         if (dir.mag() > 2) {
           dir.normalize();
@@ -54,7 +58,7 @@ class Enemy {
   }
   void display() {
     imageMode(CENTER);
-    image(skull, pos.x, pos.y);
+    image(turnFrames[orientation], pos.x, pos.y);
     drawTrail();
     if (enemyProj.size() > 0) {
       for (int j =0; j <enemyProj.size(); j++) {
@@ -113,11 +117,25 @@ class Enemy {
     }
     return false;
   }
+  int getOrientation(PVector w){
+    float dx = w.x - pos.x;
+    float dy = w.y - pos.y;
+    float angle = degrees(atan2(dy, dx));
+    if (angle >= -45 && angle < 45) {
+      return 1; // right
+    } else if (angle >= 45 && angle < 135) {
+      return 3; // toward
+    } else if (angle >= -135 && angle < -45) {
+      return 2; // away
+    } else {
+      return 0; //left
+    }
+  }
 }
 
 
 class Spider extends Enemy {
-  Spider(int x, int y, int lvl) {
+  Spider(int x, int y, int lvl, PApplet parent) {
     this.x = x;
     this.y = y;
     this.lvl = lvl;
@@ -125,12 +143,20 @@ class Spider extends Enemy {
     speed = lvl/2;
     pos = new PVector(x, y);
     size = 100;
-    skull = loadImage("enemy.png");
+    //skull = loadImage("enemy.png");
     cooldown.start();
     dmg = lvl*2;
     dashSpeed = speed*3;
     dashFrms = 0;
     dashMaxFrms = 30;
+    orientation = 0;
+    turnFrames[0] = new Gif(parent, "dashenemyl.gif");
+    turnFrames[1] = new Gif(parent, "dashenemyr.gif");
+    turnFrames[2] = new Gif(parent, "dashenemya.gif");
+    turnFrames[3] = new Gif(parent, "dashenemyt.gif");
+    for (int i = 0; i < 4; i++) {
+      turnFrames[i].loop();
+    }
   }
 
   @Override
@@ -143,7 +169,7 @@ class Spider extends Enemy {
   }
 }
 class Slime extends Enemy {
-  Slime(int x, int y, int lvl) {
+  Slime(int x, int y, int lvl, PApplet parent) {
     this.x = x;
     this.y = y;
     this.lvl = lvl;
@@ -151,10 +177,18 @@ class Slime extends Enemy {
     speed = 2;
     pos = new PVector(x, y);
     size = 100;
-    skull = loadImage("enemy.png");
+    //skull = loadImage("enemy.png");
     cooldown.start();
     dmg = lvl*2;
     trailCd.start();
+    orientation = 0;
+    turnFrames[0] = new Gif(parent, "trailenemyl.gif");
+    turnFrames[1] = new Gif(parent, "trailenemyr.gif");
+    turnFrames[2] = new Gif(parent, "trailenemya.gif");
+    turnFrames[3] = new Gif(parent, "trailenemyt.gif");
+    for (int i = 0; i < 4; i++) {
+      turnFrames[i].loop();
+    }
   }
   @Override
     void attack(Wizard w) {
