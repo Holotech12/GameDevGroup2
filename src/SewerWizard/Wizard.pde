@@ -6,14 +6,13 @@ class Wizard{
   PImage [] freeze = new PImage[4];
   PImage [] castFrames = {loadImage("wlc.png"), loadImage("wrc.png"),
   loadImage("wac.png"), loadImage("wtc.png")};
-  int x,y,size,speed,health,lvl;
+  int x,y,size,speed,health;
   boolean pressed = false, moveLeft, moveRight, moveUp, moveDown, isCasting;
   Gif wleft, wright, wforward, wback, currentgif;
-  Wizard(int x, int y, int lvl, PApplet parent){
+  Wizard(int x, int y, PApplet parent){
     this.x = x;
     this.y = y;
-    this.lvl = lvl;
-    health = lvl*10 + 50;
+    health = 50;
     speed = 5;
     pos = new PVector(x, y);
     wleft = new Gif(parent, "WizardLeft.gif");
