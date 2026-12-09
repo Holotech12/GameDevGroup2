@@ -76,10 +76,16 @@ void mousePressed() {
   if (clickCount == 1) {
     playerProj.add(new Projectile(playerx, playery, 5, player.freezeFrame, piercePower,"player", this));
     wProj.start();
+    if (piercePower >=2){
+      piercePower --;
+    }
   }
   if (wProj.isFinished()) {
     playerProj.add(new Projectile(playerx, playery, 5, player.freezeFrame, piercePower,"player", this));
     wProj.start();
+    if (piercePower >=2){
+      piercePower --;
+    }
   }
 }
 
