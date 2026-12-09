@@ -113,6 +113,7 @@ void draw() {
           if (p.isHit(e)) {
             score ++;
             playerProj.remove(p);
+
             enemies.remove(e);
           }
         }
@@ -142,12 +143,13 @@ void draw() {
     for (Projectile p : playerProj) {
       p.display();
     }
-    slime.display();
-    slime.track(player.pos);
-    slime.drawTrail();
-    if (slime.trailHit(player.pos, 64)) {
-      player.health -= 2;
-    }
+    //slime example
+    //slime.display();
+    //slime.track(player.pos);
+    //slime.attack(player);
+    //if (slime.trailHit(player.pos, 64)) {
+    //  player.health -= 2;
+    //}
     infoPanel();
     if (transition) {
       screen('l');
