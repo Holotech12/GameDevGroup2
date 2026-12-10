@@ -91,7 +91,7 @@ class Projectile {
     }
   }
   boolean isOffScreen() {
-    if (y>height+50) {
+    if (y>height+50 || y<-50 || x > width+50 || x<-50) {
       return true;
     } else {
       return false;
@@ -100,12 +100,8 @@ class Projectile {
   boolean isHit(Enemy e) {
     float d = dist(pos.x, pos.y, e.pos.x, e.pos.y);
     if (d<30 && type != "enemy") {
-      power -=1;
-      if (power == 0) {
+        power-=1;
         return true;
-      } else {
-        return false;
-      }
     } else {
       return false;
     }
@@ -114,11 +110,7 @@ class Projectile {
     float d = dist(pos.x, pos.y, n.pos.x, n.pos.y);
     if (d<30 && type != "enemy") {
       power -=1;
-      if (power == 0) {
-        return true;
-      } else {
-        return false;
-      }
+      return true;
     } else {
       return false;
     }
