@@ -119,8 +119,9 @@ void draw() {
           Projectile p = playerProj.get(j);
           if (p.isHit(e)) {
             score ++;
+            if (p.power == 0){
             playerProj.remove(p);
-
+            }
             enemies.remove(e);
           }
         }
