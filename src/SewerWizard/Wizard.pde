@@ -12,7 +12,7 @@ class Wizard{
   Wizard(int x, int y, PApplet parent){
     this.x = x;
     this.y = y;
-    health = 50;
+    health = 100;
     speed = 5;
     pos = new PVector(x, y);
     wleft = new Gif(parent, "WizardLeft.gif");
@@ -83,12 +83,7 @@ class Wizard{
       return distance < size-20;
     } else {return false;}
   }
-  boolean isItem(Item t){
-    float d = dist(x,y, t.x, t.y);
-    if(d<30){
-      return true;
-    }else{ return false;}
-  }
+  
   void stayOnScreen() {
     if (pos.y < 0) {
       pos.y=0;
