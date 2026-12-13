@@ -3,7 +3,7 @@ import gifAnimation.*;
 Wizard player;
 ArrayList<Enemy> enemies = new ArrayList<Enemy>();
 ArrayList<Projectile> playerProj = new ArrayList<Projectile>();
-int score = 0, clickCount = 0, hitTime, lvl = 1, piercePower = 1;
+int score = 0, clickCount = 0, hitTime, lvl = 1, piercePower = 1, enemyType;
 boolean isPaused = false, startScreen = true, isDead = false, transition = false, menu=false;
 PImage bg;
 Timer wProj, castCount;
@@ -14,20 +14,28 @@ Room room;
 Enemy slime;
 void setup() {
   size(800, 600);
-  player = new Wizard(width/2, height/2, 0, this);
+  player = new Wizard(width/2, height/2, this);
   wProj = new Timer(750);
   castCount = new Timer(100);
   proj = new Projectile(200, 200, 5, 1, piercePower, "player", this);
   //item = new Item(100, 100, 1, "ee", this);
   room = new Room(0);
-  //slime = new Slime(int(random(width)), int(random(height)), 5);
+  //slime = new Slime(int(random(width)), int(random(height)), 5, this);
   bg = room.bgList[0];
   startscreen = new Gif(this, "startscreen.gif");
   startscreen.loop();
   barframe = new Gif(this, "healthBarFrame.gif");
   barframe.loop();
   for (int i =0; i<2; i++) {
-    enemies.add(new Spider(int(random(width)), int(random(height)), 1, this));
+    enemyType = int(random(1,3));
+    ////enemyType = int(random(1,4));
+    if (enemyType == 1){
+      enemies.add(new Spider(int(random(width)), int(random(50, height)), 1, this));
+    } else if (enemyType == 2){
+      enemies.add(new Slime(int(random(width)), int(random(50, height)), 1, this));
+    }
+    //} else if (enemyType == 3){
+    //}
   }
 }
 void startLevel(int currlev) {
@@ -37,15 +45,23 @@ void startLevel(int currlev) {
   enemies.clear();
   playerProj.clear();
   if (player == null) {
-    player = new Wizard(width/2, height/2, currlev, this);
+    player = new Wizard(width/2, height/2, this);
   } else {
     player.pos.set(width/2, height/2);
   }
   int enemyCount = currlev - 1; // Level 1 = 2 bugs, Level 2 = 4 bugs.
   for (int i = 0; i < enemyCount; i++) {
     float rx = random(width);
-    float ry = random(height);
-    enemies.add(new Spider(int(rx), int(ry), currlev, this));
+    float ry = random(50, height);
+    enemyType = int(random(1,3));
+    ////enemyType = int(random(1,4));
+    if (enemyType == 1){
+      enemies.add(new Spider(int(rx), int(ry), currlev, this));
+    } else if (enemyType == 2){
+      enemies.add(new Slime(int(rx), int(ry), currlev, this));
+    }
+    //} else if (enemyType == 3){
+    //}
   }
   transition = true;
 }
@@ -74,16 +90,16 @@ void mousePressed() {
     playery +=60;
   }
   if (clickCount == 1) {
-    playerProj.add(new Projectile(playerx, playery, 5, player.freezeFrame, piercePower,"player", this));
+    playerProj.add(new Projectile(playerx, playery, 5, player.freezeFrame, piercePower, "player", this));
     wProj.start();
-    if (piercePower >=2){
+    if (piercePower >=2) {
       piercePower --;
     }
   }
   if (wProj.isFinished()) {
-    playerProj.add(new Projectile(playerx, playery, 5, player.freezeFrame, piercePower,"player", this));
+    playerProj.add(new Projectile(playerx, playery, 5, player.freezeFrame, piercePower, "player", this));
     wProj.start();
-    if (piercePower >=2){
+    if (piercePower >=2) {
       piercePower --;
     }
   }
@@ -107,20 +123,22 @@ void draw() {
       for (int i = enemies.size() - 1; i >= 0; i--) {
         Enemy e = enemies.get(i);
         e.track(player.pos);
-        //e.attack();
         if (e.canAttack(player) == true) {
-          e.attack(player);
+            e.attack(player);
         }
         if (player.isHit(e) && millis() - hitTime >= 1000) {
-          hitTime = millis();
-          player.health -= e.dmg;
-        }
+            hitTime = millis();
+            player.health -= e.dmg;
+          }
+        if (e.trailHit(player.pos, 64)) {
+            player.health -= 2;
+          }
         for (int j = 0; j<playerProj.size(); j ++) {
           Projectile p = playerProj.get(j);
           if (p.isHit(e)) {
             score ++;
-            if (p.power == 0){
-            playerProj.remove(p);
+            if (p.power == 0) {
+              playerProj.remove(p);
             }
             enemies.remove(e);
           }
@@ -151,13 +169,6 @@ void draw() {
     for (Projectile p : playerProj) {
       p.display();
     }
-    //slime example
-    //slime.display();
-    //slime.track(player.pos);
-    //slime.attack(player);
-    //if (slime.trailHit(player.pos, 64)) {
-    //  player.health -= 2;
-    //}
     infoPanel();
     if (transition) {
       screen('l');
@@ -257,7 +268,7 @@ void infoPanel() {
   rect(20, 20, 200, 30);
   fill(0, 100, 0);
   rectMode(CORNER);
-  rect(20, 20, player.health * 4, 30);
+  rect(20, 20, player.health * 2, 30);
   imageMode(CENTER);
   image(barframe, 120, 35);
   // healthbar
