@@ -8,7 +8,7 @@ class Enemy {
   Gif [] turnFrames = new Gif[4];
   Gif currentFrame;
   int maxTrailLength = 50; // max length
-  float trailRadius = 10;  // size of node
+  float trailRadius = 15;  // size of node
   ArrayList<Projectile> enemyProj = new ArrayList<Projectile>();
   PImage skull;
   Timer cooldown = new Timer(1300);
@@ -24,7 +24,7 @@ class Enemy {
       pos.add(move);
       dashFrms++;
       if (dashFrms >= dashMaxFrms) {
-        isDashing = false; // Stop dashing after reaching max frames
+        isDashing = false; // stop dashing after reaching max frames
       }
     } else {
       if (millis() - fireTime >= 1000) {
@@ -74,20 +74,13 @@ class Enemy {
     //fill(255, 100, 100);
     //ellipse(pos.x, pos.y, size, size);
   }
-  void startTrailAttack() {
-    if (!isTrailing && trailCd.isFinished()) {
-      trail.clear();         // Wipe any leftover points from the last attack
-      isTrailing = true;
-      trailDuration.start(); // Start counting down how long the trail lasts
-    }
-  }
   void drawTrail() {
     if (isTrailing) {
       if (trail.size() < maxTrailLength) {
         trail.add(pos.copy());
       }
       // draw each item in the trail
-      fill(255, 100, 100, 150);
+      fill(70, 155, 50, 150);
       noStroke();
       for (PVector node : trail) {
         ellipse(node.x, node.y, trailRadius * 2, trailRadius * 2);
@@ -109,7 +102,7 @@ class Enemy {
   boolean trailHit(PVector playerPos, float playerRadius) {
     for (PVector node : trail) {
       float distance = PVector.dist(playerPos, node);
-      // Check if the distance is less than the two radii combined
+      // check if the distance is less than the two radii combined
       if (distance < playerRadius + trailRadius + 15 && damageCd.isFinished()) {
         damageCd.start();
         return true;
@@ -117,7 +110,7 @@ class Enemy {
     }
     return false;
   }
-  int getOrientation(PVector w){
+  int getOrientation(PVector w) {
     float dx = w.x - pos.x;
     float dy = w.y - pos.y;
     float angle = degrees(atan2(dy, dx));
@@ -174,12 +167,12 @@ class Slime extends Enemy {
     this.y = y;
     this.lvl = lvl;
     health = lvl*20;
-    speed = 2;
+    speed = lvl/2;
     pos = new PVector(x, y);
     size = 100;
     //skull = loadImage("enemy.png");
     cooldown.start();
-    dmg = lvl*2;
+    dmg = 2;
     trailCd.start();
     orientation = 0;
     turnFrames[0] = new Gif(parent, "trailenemyl.gif");
@@ -192,11 +185,17 @@ class Slime extends Enemy {
   }
   @Override
     void attack(Wizard w) {
-    if (!isTrailing && trailCd.isFinished()) {
-      trail.clear();         // Wipe any leftover points from the last attack
+      trail.clear();         // clear list
       isTrailing = true;
-      trailDuration.start(); // Start counting down how long the trail lasts
+      trailDuration.start();
       cooldown.start();
+  }
+  @Override
+  boolean canAttack(Wizard w) {
+    if (!isTrailing && trailCd.isFinished() && speed>0) {
+      return true;
+    } else {
+      return false;
     }
   }
 }
