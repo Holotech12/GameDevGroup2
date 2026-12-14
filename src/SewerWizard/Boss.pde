@@ -3,8 +3,8 @@ class Boss {
   Timer attackCd, slashDuration, dmgCd;
   Gif rat;
   PVector pos;
-  int x, y, dmg, speed, orientation, health, fireTime;
-  boolean isSneezing, isSlashing;
+  int x, y, dmg, speed, orientation, health, fireTime, slashtime;
+  boolean isSneezing, isSlashing, isDead, canSlash, canSneeze;
   float slashRange = 70;
   float slashHitRadius = 45;
   ArrayList<Projectile> snot = new ArrayList<Projectile>();
@@ -15,11 +15,11 @@ class Boss {
   Boss(PApplet parent) {
     x = width/2;
     y = 100;
-    health = 1600;
+    health = 800;
     speed = 1;
     pos = new PVector(x, y);
     attackCd = new Timer(1000);
-    slashDuration = new Timer(400);
+    slashDuration = new Timer(166);
     dmgCd = new Timer(700);
     orientation = 3;
     walkFrames[0] = new Gif(parent, "ratwalkl.gif");
@@ -36,8 +36,8 @@ class Boss {
     sneezeFrames[3] = new Gif(parent, "ratsneezet.gif");
     for (int i = 0; i < 4; i++) {
       walkFrames[i].loop();
-      slashFrames[i].loop();
-      sneezeFrames[i].loop();
+      //slashFrames[i].loop();
+      //sneezeFrames[i].loop();
     }
     currentGif = walkFrames[orientation];
     //size = 70;
@@ -53,10 +53,42 @@ class Boss {
     if (isSlashing) {
       currentGif = slashFrames[orientation];
     }
-    image(currentGif, pos.x, pos.y);
+    image(currentGif, pos.x, pos.y, 192, 192);
+    if (health < 1600) {
+      rectMode(CORNER);
+      fill(255, 100, 100);
+      float ratio = float(health) / (800);
+      rect(pos.x-40, pos.y-50, 100, 10);
+      fill(50, 255, 50);
+      rect(pos.x-40, pos.y-50, ratio*100, 10);
+    }
+  }
+  boolean canAttack(Wizard w) {
+    if (isSlashing || isSneezing){
+      return false;
+    }
+    float d = dist(pos.x, pos.y, w.pos.x, w.pos.y);
+    //println("distance from player: " + d);
+    if (attackCd.isFinished()){
+      if (d<=70) {
+        canSlash = true;
+        return true;
+      } else {
+        canSneeze = true;
+        return false;
+      }
+    } else {
+      return false;
+    }
+  }
+  void attack(){
+    if (canSlash){
+      startSlash();
+    }
+    if (canSneeze){}
   }
   void track(PVector target) {
-    if (millis() - fireTime >= 1000) {
+    if (millis() - fireTime >= 1000 && millis() - slashtime >= 1000) {
       orientation = getOrientation(target);
       PVector dir = PVector.sub(target, pos);
       if (dir.mag() > 2) {
@@ -75,10 +107,18 @@ class Boss {
   }
   void startSlash() {
     if (!isSlashing && attackCd.isFinished()) {
+      slashtime = millis();
       isSlashing = true;
       slashDuration.start();
       attackCd.start();
       currentGif = slashFrames[orientation];
+      currentGif.play();
+      if (currentGif.currentFrame() >= currentGif.getPImages().length - 1 || slashDuration.isFinished()) {
+      currentGif.stop();
+      isSlashing = false;
+      canSlash = false;
+      currentGif = walkFrames[orientation];
+    }
     }
   }
   PVector getHitboxPos() {
@@ -91,27 +131,35 @@ class Boss {
     return new PVector(pos.x + dx, pos.y + dy);
   }
   void updateSlash(Wizard w) {
-  if (!isSlashing) return;
-
-  currentGif = slashFrames[orientation];
-  PVector hitPos = getHitboxPos();
-
-  // Optional: draw hitbox while debugging
-   noFill();
-   stroke(255, 0, 0);
-   ellipse(hitPos.x, hitPos.y, slashHitRadius * 2, slashHitRadius * 2);
-
-  float d = dist(hitPos.x, hitPos.y, w.pos.x, w.pos.y);
-  if (d <= slashHitRadius && dmgCd.isFinished()) {
-    w.health -= dmg;
-    dmgCd.start();
+    if (!isSlashing) return;
+    currentGif = slashFrames[orientation];
+    PVector hitPos = getHitboxPos();
+    //draw hitbox
+    noFill();
+    stroke(255, 0, 0);
+    ellipse(hitPos.x, hitPos.y, slashHitRadius * 2, slashHitRadius * 2);
+    float d = dist(hitPos.x, hitPos.y, w.pos.x, w.pos.y);
+    if (d <= slashHitRadius && dmgCd.isFinished()) {
+      w.health -= dmg;
+      dmgCd.start();
+    }
+    if (slashDuration.isFinished()) {
+      isSlashing = false;
+      currentGif = walkFrames[orientation];
+    }
+    if (!currentGif.isPlaying()) {
+      isSlashing = false;
+      currentGif = walkFrames[orientation];
+    }
   }
-
-  if (dmgCd.isFinished()) {
-    isSlashing = false;
-    currentGif = walkFrames[orientation];
+  boolean hitBox(Wizard w){
+    PVector box = getHitboxPos();
+    if (dist(box.x, box.y, w.pos.x, w.pos.y)< 20){
+      return true;
+    } else{
+      return false;
+    }
   }
-}
   int getOrientation(PVector w) {
     float dx = w.x - pos.x;
     float dy = w.y - pos.y;
