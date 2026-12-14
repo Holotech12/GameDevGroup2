@@ -1,10 +1,10 @@
 //Olivia Wang
 import gifAnimation.*;
+import processing.sound.*;
 Wizard player;
 ArrayList<Enemy> enemies = new ArrayList<Enemy>();
-ArrayList<Item> books = new ArrayList<Item>();
 ArrayList<Projectile> playerProj = new ArrayList<Projectile>();
-int score = 0, clickCount = 0, hitTime, lvl = 1, piercePower = 1, enemyType;
+int clickCount = 0, hitTime, lvl = 1, piercePower = 1, enemyType;
 boolean isPaused = false, startScreen = true, isDead = false, transition = false, menu=false;
 PImage bg;
 Timer wProj, castCount;
@@ -28,15 +28,14 @@ void setup() {
   barframe = new Gif(this, "healthBarFrame.gif");
   barframe.loop();
   for (int i =0; i<2; i++) {
-    enemyType = int(random(1,3));
-    ////enemyType = int(random(1,4));
+    enemyType = int(random(1,4));
     if (enemyType == 1){
       enemies.add(new Spider(int(random(width)), int(random(50, height)), 1, this));
     } else if (enemyType == 2){
       enemies.add(new Slime(int(random(width)), int(random(50, height)), 1, this));
+    } else if (enemyType == 3){
+      enemies.add(new Spitter(int(random(width)), int(random(50, height)), 1, this));
     }
-    //} else if (enemyType == 3){
-    //}
   }
 }
 void startLevel(int currlev) {
@@ -50,19 +49,18 @@ void startLevel(int currlev) {
   } else {
     player.pos.set(width/2, height/2);
   }
-  int enemyCount = currlev - 1; // Level 1 = 2 bugs, Level 2 = 4 bugs.
+  int enemyCount = currlev - 1; // Level 1 = 2 bugs, Level 2 = 4 bugs
   for (int i = 0; i < enemyCount; i++) {
     float rx = random(width);
     float ry = random(50, height);
-    enemyType = int(random(1,3));
-    ////enemyType = int(random(1,4));
+    enemyType = int(random(1,4));
     if (enemyType == 1){
       enemies.add(new Spider(int(rx), int(ry), currlev, this));
     } else if (enemyType == 2){
       enemies.add(new Slime(int(rx), int(ry), currlev, this));
+    } else if (enemyType == 3){
+      enemies.add(new Spitter(int(rx), int(ry), currlev, this));
     }
-    //} else if (enemyType == 3){
-    //}
   }
   transition = true;
 }
@@ -134,15 +132,33 @@ void draw() {
         if (e.trailHit(player.pos, 64)) {
             player.health -= 2;
           }
+        for (int h =0; h < e.enemyProj.size(); h ++){
+          Projectile pe = e.enemyProj.get(h);
+          if (player.isHite(pe)){
+            player.health -= e.dmg;
+            e.enemyProj.remove(pe);
+          }
+        }
         for (int j = 0; j<playerProj.size(); j ++) {
           Projectile p = playerProj.get(j);
           if (p.isHit(e)) {
-            score ++;
             if (p.power == 0) {
               playerProj.remove(p);
             }
-            enemies.remove(e);
+            e.health -= p.damage;
+            }
+            for (int k = 0; k<e.enemyProj.size(); k ++){
+              Projectile pe = e.enemyProj.get(k);
+              if (p.isHit(pe)){
+                if (p.power == 0){
+                  playerProj.remove(p);
+                }
+                e.enemyProj.remove(pe);
+              }
+            }
           }
+          if (e.health <= 0){
+              enemies.remove(e);
         }
       }
       //projectiles
@@ -161,7 +177,6 @@ void draw() {
           //bg = room.bgList[room.roomCount];
           lvl++;
           startLevel(lvl);
-          books.add(new Item());
         }
       }
     }
