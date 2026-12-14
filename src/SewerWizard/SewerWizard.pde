@@ -152,30 +152,39 @@ void draw() {
   background(bg);
 
   if (bossBattle) {
-    if (!isPaused && !transition && !isDead) {
-      player.updatePosition();
-      player.stayOnScreen();
-      rat.track(player.pos);
-      updatePlayerProjectiles();
-    }
+    background(bg);
+    player.updatePosition();
     player.display();
+    player.stayOnScreen();
     rat.display();
+    rat.track(player.pos);
+    infoPanel();
+    if (rat.canAttack(player)){
+      rat.attack();
+    }
+    for (int j =0; j <playerProj.size(); j++) {
+      Projectile p = playerProj.get(j);
+      if (p.isOffScreen()) {
+        playerProj.remove(p);
+      }
+      if (p.isHit(rat)){
+        rat.health -= p.damage;
+        if (p.power >= 0){
+          playerProj.remove(p);
+        }
+      }
+      p.move();
+    }
     for (Projectile p : playerProj) {
       p.display();
     }
-    infoPanel();
     if (isPaused) {
       screen('p');
-    } else if (transition) {
+    }
+    if (transition) {
       screen('l');
     }
-    if (player.health <= 0) {
-      isDead = true;
-      screen('d');
-    }
-    return;
   }
-
   if (!isPaused && !transition && !isDead && !menu) {
     player.updatePosition();
     player.stayOnScreen();
