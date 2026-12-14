@@ -2,6 +2,7 @@
 import gifAnimation.*;
 Wizard player;
 ArrayList<Enemy> enemies = new ArrayList<Enemy>();
+ArrayList<Item> books = new ArrayList<Item>();
 ArrayList<Projectile> playerProj = new ArrayList<Projectile>();
 int score = 0, clickCount = 0, hitTime, lvl = 1, piercePower = 1, enemyType;
 boolean isPaused = false, startScreen = true, isDead = false, transition = false, menu=false;
@@ -160,6 +161,7 @@ void draw() {
           //bg = room.bgList[room.roomCount];
           lvl++;
           startLevel(lvl);
+          books.add(new Item());
         }
       }
     }

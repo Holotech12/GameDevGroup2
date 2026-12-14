@@ -6,9 +6,9 @@ class Item {
   char type;
   Gif book1, book2, book3;
   // Constructor
-  Item(int x, int y, PApplet parent) {
-    this.x = x;
-    this.y = y;
+  Item(PApplet parent) {
+    this.x = height/2;
+    this.y = width/2;
     float r = int(random(1, 5));
     if (r==1) {
       type = 'a';
@@ -22,27 +22,29 @@ class Item {
     }
   }
   void display() {
-if (type=='a'){
-Image(book1, x, y);
-} else if (type=='b'){
-Image(book2, x, y);
-} else if (type=='c'){
-Image(book3, x, y);
-}
-  }
-  void funct(Wizard w){
     if (type=='a') {
-       w.health+=15;
-    } else if (type =='b'){
-      w.health+=45
-    } else {
+      image(book1, x, y);
+    } else if (type=='b') {
+      image(book1, x, y);
+    } else if (type=='c') {
+      image(book3, x, y);
+    }
+  }
+  void funct(Wizard w) {
+    if (type=='a') {
+      w.health+=15;
+    } else if (type =='b') {
+      w.health+=45;
+    } else if (type=='c') {
       piercePower+=1;
     }
   }
-  boolean isHit(Wizard t){
-    float d = dist(x,y, t.pos.x, t.pos.y);
-    if(d<30){
+  boolean isHit(Wizard t) {
+    float d = dist(x, y, t.pos.x, t.pos.y);
+    if (d<30) {
       return true;
-    }else{ return false;}
+    } else {
+      return false;
+    }
   }
 }
