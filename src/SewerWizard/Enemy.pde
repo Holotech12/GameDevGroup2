@@ -6,7 +6,6 @@ class Enemy {
   int x, y, size, speed, dashSpeed, dashFrms, dashMaxFrms, health, lvl, dmg, fireTime, orientation;
   ArrayList<PVector> trail = new ArrayList<PVector>();
   Gif [] turnFrames = new Gif[4];
-  Gif currentFrame;
   int maxTrailLength = 50; // max length
   float trailRadius = 15;  // size of node
   ArrayList<Projectile> enemyProj = new ArrayList<Projectile>();
@@ -53,17 +52,18 @@ class Enemy {
   void display() {
     imageMode(CENTER);
     image(turnFrames[orientation], pos.x, pos.y);
-    if (health < lvl*20){
+    if (health < lvl*20) {
+      rectMode(CORNER);
       fill(255, 100, 100);
       float ratio = float(health) / (lvl * 20);
-      rect(pos.x-40,pos.y-50, 80, 10);
+      rect(pos.x-40, pos.y-50, 80, 10);
       fill(50, 255, 50);
-      rect(pos.x-40,pos.y-50, ratio*80, 10);
+      rect(pos.x-40, pos.y-50, ratio*80, 10);
     }
     drawTrail();
     drawProj();
   }
-  void drawProj(){
+  void drawProj() {
     if (enemyProj.size() > 0) {
       for (int j =0; j <enemyProj.size(); j++) {
         attacking = true;
@@ -173,7 +173,7 @@ class Slime extends Enemy {
     pos = new PVector(x, y);
     size = 100;
     cooldown = new Timer(int(random(0, 13))*100+1000);
-    trailDuration  = new Timer(int(random(1,10))*100+1000);
+    trailDuration  = new Timer(int(random(1, 10))*100+1000);
     cooldown.start();
     dmg = 2;
     orientation = 0;
@@ -187,13 +187,13 @@ class Slime extends Enemy {
   }
   @Override
     void attack(Wizard w) {
-      trail.clear();         // clear list
-      isTrailing = true;
-      trailDuration.start();
-      cooldown.start();
+    trail.clear();// clear list
+    isTrailing = true;
+    trailDuration.start();
+    cooldown.start();
   }
   @Override
-  boolean canAttack(Wizard w) {
+    boolean canAttack(Wizard w) {
     if (!isTrailing && cooldown.isFinished() && speed>0) {
       return true;
     } else {
@@ -210,7 +210,7 @@ class Spitter extends Enemy {
     speed = lvl/2;
     pos = new PVector(x, y);
     size = 100;
-    cooldown = new Timer(2000);
+    cooldown = new Timer(int(random(5, 11))*100+2000);
     cooldown.start();
     dmg = lvl*2;
     orientation = 0;
@@ -226,11 +226,11 @@ class Spitter extends Enemy {
   @Override
     void attack(Wizard w) {
     fireTime = millis();
-    enemyProj.add(new Projectile(pos.x, pos.y, 5, orientation, 1, "enemy", SewerWizard.this));
+    enemyProj.add(new Projectile(pos.x, pos.y, orientation, 1, "enemy", SewerWizard.this));
     cooldown.start();
   }
   @Override
-  boolean canAttack(Wizard w) {
+    boolean canAttack(Wizard w) {
     if (cooldown.isFinished() && speed>0) {
       return true;
     } else {
