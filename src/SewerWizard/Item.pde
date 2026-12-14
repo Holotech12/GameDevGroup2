@@ -25,7 +25,7 @@ class Item {
     if (type=='a') {
        w.health+=15;
     } else if (type =='b'){
-      //shield function
+      w.health+=45
     } else {
       piercePower+=1;
     }
