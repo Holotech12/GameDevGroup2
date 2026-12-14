@@ -6,7 +6,7 @@ Wizard player;
 ArrayList<Enemy> enemies = new ArrayList<Enemy>();
 ArrayList<Projectile> playerProj = new ArrayList<Projectile>();
 
-int score = 0, clickCount = 0, hitTime, lvl = 1, piercePower = 1, enemyType;
+int clickCount = 0, hitTime, lvl = 1, piercePower = 1, enemyType;
 boolean isPaused = false, startScreen = true, isDead = false, transition = false, menu = false, bossBattle = false;
 
 PImage bg;
@@ -75,7 +75,6 @@ void startLevel(int currlev) {
 }
 
 void restart() {
-  score = 0;
   clickCount = 0;
   lvl = 1;
   piercePower = 1;
@@ -231,7 +230,6 @@ void draw() {
       }
 
       if (e.health <= 0) {
-        score++;
         enemies.remove(i);
       }
     }
@@ -385,9 +383,5 @@ void infoPanel() {
   rect(20, 20, constrain(player.health * 2, 0, 200), 30);
   imageMode(CENTER);
   image(barframe, 120, 35);
-
-  fill(255);
-  textAlign(RIGHT, TOP);
-  textSize(20);
-  text("Score: " + score + "  Lvl: " + lvl, width - 20, 20);
+  
 }
