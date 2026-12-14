@@ -2,21 +2,27 @@
 import gifAnimation.*;
 class Projectile {
   float x, y;
-  int speed, frame, power;
+  int speed, frame, power, damage;
   PVector pos;
   String type;
   Gif plasma;
-  Projectile(float x, float y, int speed, int frame, int power, String type, PApplet parent) {
+  Projectile(float x, float y, int frame, int power, String type, PApplet parent) {
     this.x = x;
     this.y = y;
-    this.speed = speed;
+    speed = 5;
     this.frame = frame;
     this.type = type;
     this.power = power;
+    damage = 20;
     pos = new PVector(x, y);
     if (type == "player") {
+      if (power == 1){
       plasma = new Gif(parent, "wizproj.gif");
-    } else {
+      } else {
+        plasma = new Gif(parent, "wizproj-boom.gif");
+      } 
+    }
+    else {
       plasma = new Gif(parent, "enemyproj.gif");
     }
     plasma.loop();
