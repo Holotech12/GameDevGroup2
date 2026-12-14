@@ -1,10 +1,10 @@
 
-Credit to Other Sources
+# Credit to Other Sources
 
-# Edmund Mc Millen and Nicalis
+### Edmund Mc Millen and Nicalis
 
-## The Binding of Isaac
+#### The Binding of Isaac
 
-# Motion Twin
+### Motion Twin
 
-## Dead Cells
+#### Dead Cells
