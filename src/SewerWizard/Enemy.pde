@@ -11,10 +11,9 @@ class Enemy {
   float trailRadius = 15;  // size of node
   ArrayList<Projectile> enemyProj = new ArrayList<Projectile>();
   PImage skull;
-  Timer cooldown = new Timer(1300);
+  Timer cooldown;
   Timer damageCd = new Timer(1000);
-  Timer trailCd = new Timer(1000);
-  Timer trailDuration = new Timer(1000);
+  Timer trailDuration;
   Enemy() {
   }
   void track(PVector target) {
@@ -51,15 +50,20 @@ class Enemy {
     w.health -= dmg;
     cooldown.start();
   }
-  void fire() {
-    fireTime = millis();
-    enemyProj.add(new Projectile(pos.x, pos.y, 5, int(random(0, 4)), 1, "enemy", SewerWizard.this));
-    cooldown.start();
-  }
   void display() {
     imageMode(CENTER);
     image(turnFrames[orientation], pos.x, pos.y);
+    if (health < lvl*20){
+      fill(255, 100, 100);
+      float ratio = float(health) / (lvl * 20);
+      rect(pos.x-40,pos.y-50, 80, 10);
+      fill(50, 255, 50);
+      rect(pos.x-40,pos.y-50, ratio*80, 10);
+    }
     drawTrail();
+    drawProj();
+  }
+  void drawProj(){
     if (enemyProj.size() > 0) {
       for (int j =0; j <enemyProj.size(); j++) {
         attacking = true;
@@ -71,8 +75,6 @@ class Enemy {
         p.move();
       }
     }
-    //fill(255, 100, 100);
-    //ellipse(pos.x, pos.y, size, size);
   }
   void drawTrail() {
     if (isTrailing) {
@@ -88,7 +90,7 @@ class Enemy {
       if (trailDuration.isFinished()) {
         isTrailing = false;
         trail.clear();
-        trailCd.start();
+        cooldown.start();
       }
     }
   }
@@ -136,7 +138,7 @@ class Spider extends Enemy {
     speed = lvl/2;
     pos = new PVector(x, y);
     size = 100;
-    //skull = loadImage("enemy.png");
+    cooldown = new Timer(1300);
     cooldown.start();
     dmg = lvl*2;
     dashSpeed = speed*3;
@@ -170,10 +172,10 @@ class Slime extends Enemy {
     speed = lvl/2;
     pos = new PVector(x, y);
     size = 100;
-    //skull = loadImage("enemy.png");
+    cooldown = new Timer(int(random(0, 13))*100+1000);
+    trailDuration  = new Timer(int(random(1,10))*100+1000);
     cooldown.start();
     dmg = 2;
-    trailCd.start();
     orientation = 0;
     turnFrames[0] = new Gif(parent, "trailenemyl.gif");
     turnFrames[1] = new Gif(parent, "trailenemyr.gif");
@@ -192,7 +194,44 @@ class Slime extends Enemy {
   }
   @Override
   boolean canAttack(Wizard w) {
-    if (!isTrailing && trailCd.isFinished() && speed>0) {
+    if (!isTrailing && cooldown.isFinished() && speed>0) {
+      return true;
+    } else {
+      return false;
+    }
+  }
+}
+class Spitter extends Enemy {
+  Spitter(int x, int y, int lvl, PApplet parent) {
+    this.x = x;
+    this.y = y;
+    this.lvl = lvl;
+    health = lvl*20;
+    speed = lvl/2;
+    pos = new PVector(x, y);
+    size = 100;
+    cooldown = new Timer(2000);
+    cooldown.start();
+    dmg = lvl*2;
+    orientation = 0;
+    turnFrames[0] = new Gif(parent, "spitterl.gif");
+    turnFrames[1] = new Gif(parent, "spitterr.gif");
+    turnFrames[2] = new Gif(parent, "spittera.gif");
+    turnFrames[3] = new Gif(parent, "spittert.gif");
+    for (int i = 0; i < 4; i++) {
+      turnFrames[i].loop();
+    }
+  }
+
+  @Override
+    void attack(Wizard w) {
+    fireTime = millis();
+    enemyProj.add(new Projectile(pos.x, pos.y, 5, orientation, 1, "enemy", SewerWizard.this));
+    cooldown.start();
+  }
+  @Override
+  boolean canAttack(Wizard w) {
+    if (cooldown.isFinished() && speed>0) {
       return true;
     } else {
       return false;
