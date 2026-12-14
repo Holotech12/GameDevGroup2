@@ -1,17 +1,17 @@
-// Karlyn Tran
+//Karlyn Tran
 class Room {
   int roomCount, x, y;
   PImage bg, hole;
   int choosingBg;
   //String [] coords = new String[4];
   ArrayList<int[]> coords = new ArrayList<>();
-  PImage [] bgList = new PImage[4]; 
+  PImage [] bgList = new PImage[55]; 
 //  PImage [] bgList = {loadImage("gamebackgrounda.png"), loadImage("gamebackgroundb.png")};
-  PImage [] roomList = new PImage[4];
+  PImage [] roomList = new PImage[5];
   Room(int roomCount){
     this.roomCount = roomCount;
     hole = loadImage("hole.png");
-    for (int i = 0; i < 4; i++){
+    for (int i = 0; i < 5; i++){
       choosingBg = int(random(1,3));
       if (choosingBg == 1){
         bgList[i] = (loadImage("gamebackgrounda.png"));
