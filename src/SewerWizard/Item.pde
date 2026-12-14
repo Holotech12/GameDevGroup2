@@ -1,40 +1,39 @@
 // Paul Rets
+import gifAnimation.*;
 class Item {
   // Member
   int x, y, size;
-  String type;
-  char a, b, c, d, e;
-  
+  char type;
+  Gif book;
   // Constructor
-  Item(int x, int y) {
+  Item(int x, int y, PApplet parent) {
     this.x = x;
     this.y = y;
-  }
-  void grese() {
     float r = int(random(1, 5));
     if (r==1) {
-      type = "a";
+      type = 'a';
+      book = new Gif(parent, "book1.gif");
     } else if (r==2) {
-     type = "b";
+      type = 'b';
     } else if (r==3) {
-      type = "c";
-    } else if (r==4) {
-      type = "d";
-    } else if (r==5) {
-      type = "e";
-    }
-  }
-
-
-  boolean isHit(Wizard w) {
-    float d = dist(x, y, w.x, w.y);
-    if (d<30 && type != "item") {
-      return true;
-    } else {
-      return false;
+      type = 'c';
     }
   }
   void display() {
-    
+  }
+  void funct(Wizard w){
+    if (type=='a') {
+       w.health+=15;
+    } else if (type =='b'){
+      //shield function
+    } else {
+      piercePower+=1;
+    }
+  }
+  boolean isHit(Wizard t){
+    float d = dist(x,y, t.pos.x, t.pos.y);
+    if(d<30){
+      return true;
+    }else{ return false;}
   }
 }
