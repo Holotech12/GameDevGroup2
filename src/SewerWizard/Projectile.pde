@@ -121,4 +121,13 @@ class Projectile {
       return false;
     }
   }
+  boolean isHit(Boss b){
+    float d = dist(pos.x, pos.y, b.pos.x, b.pos.y);
+    if (d<30 && type != "enemy") {
+      power -=1;
+      return true;
+    } else {
+      return false;
+    }
+  }
 }
