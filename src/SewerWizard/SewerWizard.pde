@@ -10,34 +10,35 @@ boolean isPaused = false, startScreen = true, isDead = false, transition = false
 PImage bg;
 float bx, by = 526, bh = 40, bw = 190;
 Timer wProj, castCount;
-SoundFile bgmusic, deathmusic, winner;
+SoundFile bgmusic, deathmusic, winner, bossMusic, shoot;
 Gif startscreen, barframe;
 Projectile proj;
 Room room;
 Boss rat;
-
 void setup() {
   size(800, 600);
   bx = width / 2;
-
   player = new Wizard(width / 2, height / 2, this);
   wProj = new Timer(750);
   castCount = new Timer(100);
   room = new Room(0);
   bg = room.bgList[0];
   rat = new Boss(this);
-
+  //winner = new SoundFile(this, "win.mp3");
+  //bossMusic = new SoundFile(this, "");
+  deathmusic = new SoundFile(this, "deathMusic.mp3");
+  bgmusic = new SoundFile(this, "SewerLvl1.mp3");
+  shoot = new SoundFile(this, "projectileWizard.mp3");
+  bgmusic.loop();
   loadGifs();
   spawnRandomEnemies(2, 1);
 }
-
 void loadGifs() {
   startscreen = new Gif(this, "startscreen.gif");
   startscreen.loop();
   barframe = new Gif(this, "healthBarFrame.gif");
   barframe.loop();
 }
-
 void spawnRandomEnemies(int count, int levelVal) {
   for (int i = 0; i < count; i++) {
     float rx = random(width);
@@ -52,7 +53,6 @@ void spawnRandomEnemies(int count, int levelVal) {
     }
   }
 }
-
 void startLevel(int currlev) {
   if (currlev < 5) {
     bg = room.bgList[currlev - 1];
@@ -71,8 +71,9 @@ void startLevel(int currlev) {
     bossBattle = true;
   }
 }
-
 void restart() {
+  deathmusic.stop();
+  bgmusic.stop();
   clickCount = 0;
   lvl = 1;
   piercePower = 1;
@@ -88,10 +89,12 @@ void restart() {
   bg = room.bgList[0];
   player = new Wizard(width / 2, height / 2, this);
   rat = new Boss(this);
+  deathmusic = new SoundFile(this, "deathMusic.mp3");
+  bgmusic = new SoundFile(this, "SewerLvl1.mp3");
+  bgmusic.loop();
   spawnRandomEnemies(2, 1);
   loadGifs();
 }
-
 void mousePressed() {
   if (isDead &&
     mouseX >= bx - bw / 2 && mouseX <= bx + bw / 2 &&
@@ -120,8 +123,8 @@ void mousePressed() {
   } else if (player.freezeFrame == 3) {
     playery += 60;
   }
-
   if (clickCount == 1 || wProj.isFinished()) {
+    shoot.play();
     playerProj.add(new Projectile(playerx, playery, player.freezeFrame, piercePower, "player", this));
     wProj.start();
     if (piercePower >= 2) {
@@ -129,7 +132,6 @@ void mousePressed() {
     }
   }
 }
-
 void draw() {
   if (startScreen) {
     background(0);
@@ -145,7 +147,7 @@ void draw() {
   }
   background(bg);
   if (bossBattle && !isDead) {
-//    background(bg);
+    //    background(bg);
     player.updatePosition();
     player.stayOnScreen();
     rat.update(player);
@@ -166,14 +168,14 @@ void draw() {
         }
       }
       for (int k = rat.snot.size() - 1; k >= 0; k--) {
-          Projectile pe = rat.snot.get(k);
-          if (p.isHit(pe)) {
-            if (p.power == 0 && j < playerProj.size()) {
-              playerProj.remove(j);
-            }
-            rat.snot.remove(k);
+        Projectile pe = rat.snot.get(k);
+        if (p.isHit(pe)) {
+          if (p.power == 0 && j < playerProj.size()) {
+            playerProj.remove(j);
           }
+          rat.snot.remove(k);
         }
+      }
     }
     if (rat.health <= 0) {
       bossBattle = false;
@@ -262,6 +264,10 @@ void draw() {
     screen('p');
   } else if (menu) {
     screen('m');
+  }
+  if (player.health <= 0 && !isDead) {
+    bgmusic.stop();
+    deathmusic.loop();
   }
   if (player.health <= 0) {
     isDead = true;
@@ -352,19 +358,16 @@ void death() {
   textSize(24);
   text("Restart", bx, by);
 }
-
 void paused() {
   text("PAUSED", width / 2, height / 2 - 30);
   textSize(20);
   text("Press 'P' to Resume", width / 2, height / 2 + 30);
 }
-
 void level() {
   text("LEVEL " + lvl, width / 2, height / 2 - 40);
   textSize(22);
   text("Press SPACE or CLICK to start", width / 2, height / 2 + 30);
 }
-
 void menu() {
   textSize(24);
   text("WASD or arrow keys to move", width / 2, height / 2 - 90);
@@ -372,7 +375,6 @@ void menu() {
   text("Press 'P' to pause", width / 2, height / 2 + 30);
   text("Press SPACE to start", width / 2, height / 2 + 90);
 }
-
 void infoPanel() {
   fill(100, 0, 0);
   rectMode(CORNER);
