@@ -10,7 +10,6 @@ class Wizard{
   int x,y,size,speed,health;
   boolean pressed = false, moveLeft, moveRight, moveUp, moveDown, isCasting;
   Gif wleft, wright, wforward, wback, currentgif;
-  SoundFile shoot;
   Wizard(int x, int y, PApplet parent){
     this.x = x;
     this.y = y;
@@ -40,7 +39,6 @@ class Wizard{
     if (k == 'w'|| k == 'W'|| code == UP) moveUp = state;
     if (k == 's'|| k == 'S'|| code == DOWN) moveDown = state;
   }
-
   // update coord
   void updatePosition() {
     PVector move = new PVector(0,0);
@@ -54,7 +52,6 @@ class Wizard{
       pos.add(move);
     }
   }
-
   void display() {
     imageMode(CENTER);
     if (moveLeft){currentgif = wleft; freezeFrame = 0;}
@@ -85,7 +82,6 @@ class Wizard{
       return distance < size-20;
     } else {return false;}
   }
-  
   void stayOnScreen() {
     if (pos.y < 0) {
       pos.y=0;
