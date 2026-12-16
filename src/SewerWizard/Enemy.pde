@@ -1,5 +1,6 @@
 //Torbjorn Harvey
 import gifAnimation.*;
+import processing.sound.*;
 class Enemy {
   boolean isDashing = false, attacking, isTrailing;
   PVector pos, dashDir;
@@ -10,6 +11,7 @@ class Enemy {
   float trailRadius = 15;  // size of node
   ArrayList<Projectile> enemyProj = new ArrayList<Projectile>();
   PImage skull;
+  SoundFile dash, shoot, slimeTrail;
   Timer cooldown;
   Timer damageCd = new Timer(1000);
   Timer trailDuration;
