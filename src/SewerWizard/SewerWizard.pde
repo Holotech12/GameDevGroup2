@@ -5,7 +5,7 @@ Wizard player;
 ArrayList<Enemy> enemies = new ArrayList<Enemy>();
 ArrayList<Projectile> playerProj = new ArrayList<Projectile>();
 ArrayList<Item> items = new ArrayList<Item>();
-int clickCount = 0, hitTime, lvl = 4, piercePower = 1, enemyType;
+int clickCount = 0, hitTime, lvl = 1, piercePower = 1, enemyType;
 boolean win, isPaused = false, startScreen = true, isDead = false, transition = false, menu = false, bossBattle = false;
 PImage bg;
 float bx, by = 526, bh = 40, bw = 190;
@@ -25,7 +25,7 @@ void setup() {
   bg = room.bgList[0];
   rat = new Boss(this);
   //winner = new SoundFile(this, "win.mp3");
-  //bossMusic = new SoundFile(this, "");
+  bossMusic = new SoundFile(this, "ratmusic.mp3");
   deathmusic = new SoundFile(this, "deathMusic.mp3");
   bgmusic = new SoundFile(this, "SewerLvl1.mp3");
   shoot = new SoundFile(this, "projectileWizard.mp3");
@@ -74,6 +74,7 @@ void startLevel(int currlev) {
 void restart() {
   deathmusic.stop();
   bgmusic.stop();
+  bossMusic.stop();
   clickCount = 0;
   lvl = 1;
   piercePower = 1;
@@ -90,8 +91,10 @@ void restart() {
   bg = room.bgList[0];
   player = new Wizard(width / 2, height / 2, this);
   rat = new Boss(this);
+  bossMusic = new SoundFile(this, "ratmusic.mp3");
   deathmusic = new SoundFile(this, "deathMusic.mp3");
   bgmusic = new SoundFile(this, "SewerLvl1.mp3");
+  shoot = new SoundFile(this, "projectileWizard.mp3");
   bgmusic.loop();
   spawnRandomEnemies(2, 1);
   loadGifs();
@@ -151,6 +154,9 @@ void draw() {
   }
   background(bg);
   if (bossBattle && !isDead && !win && !transition && !isPaused) {
+    bgmusic.stop();
+    deathmusic.stop();
+    bossMusic.loop();
     //    background(bg);
     player.updatePosition();
     player.stayOnScreen();
