@@ -1,19 +1,16 @@
 //Olivia Wang
 import gifAnimation.*;
 import processing.sound.*;
-
 Wizard player;
 ArrayList<Enemy> enemies = new ArrayList<Enemy>();
 ArrayList<Projectile> playerProj = new ArrayList<Projectile>();
 ArrayList<Item> items = new ArrayList<Item>();
-
 int clickCount = 0, hitTime, lvl = 1, piercePower = 1, enemyType;
 boolean isPaused = false, startScreen = true, isDead = false, transition = false, menu = false, bossBattle = false;
-
 PImage bg;
 float bx, by = 526, bh = 40, bw = 190;
 Timer wProj, castCount;
-
+SoundFile bgmusic, deathmusic, winner;
 Gif startscreen, barframe;
 Projectile proj;
 Room room;
@@ -60,7 +57,6 @@ void startLevel(int currlev) {
   if (currlev < 5) {
     bg = room.bgList[currlev - 1];
     enemies.clear();
-    items.clear();
     playerProj.clear();
     if (player == null) {
       player = new Wizard(width / 2, height / 2, this);
@@ -86,14 +82,12 @@ void restart() {
   transition = false;
   menu = false;
   bossBattle = false;
-
   enemies.clear();
   playerProj.clear();
   room.roomCount = 0;
   bg = room.bgList[0];
   player = new Wizard(width / 2, height / 2, this);
   rat = new Boss(this);
-
   spawnRandomEnemies(2, 1);
   loadGifs();
 }
@@ -149,47 +143,46 @@ void draw() {
     text("Press any key to enter", width / 2, height / 2 + 100);
     return;
   }
-
   background(bg);
-
-  if (bossBattle) {
-    background(bg);
+  if (bossBattle && !isDead) {
+//    background(bg);
     player.updatePosition();
-    player.display();
     player.stayOnScreen();
+    rat.update(player);
     rat.display();
-    rat.track(player.pos);
-    infoPanel();
-    if (rat.canAttack(player)) {
-      rat.attack();
-    }
-    for (int j =0; j <playerProj.size(); j++) {
+    player.display();
+    //player projectiles
+    for (int j = playerProj.size()-1; j >= 0; j--) {
       Projectile p = playerProj.get(j);
+      p.move();
       if (p.isOffScreen()) {
-        playerProj.remove(p);
+        playerProj.remove(j);
+        continue;
       }
       if (p.isHit(rat)) {
         rat.health -= p.damage;
         if (p.power >= 0) {
-          playerProj.remove(p);
+          playerProj.remove(j);
         }
       }
-      p.move();
+      for (int k = rat.snot.size() - 1; k >= 0; k--) {
+          Projectile pe = rat.snot.get(k);
+          if (p.isHit(pe)) {
+            if (p.power == 0 && j < playerProj.size()) {
+              playerProj.remove(j);
+            }
+            rat.snot.remove(k);
+          }
+        }
     }
-    for (Projectile p : playerProj) {
-      p.display();
-    }
-    if (isPaused) {
-      screen('p');
-    }
-    if (transition) {
-      screen('l');
+    if (rat.health <= 0) {
+      bossBattle = false;
     }
   }
+
   if (!isPaused && !transition && !isDead && !menu) {
     player.updatePosition();
     player.stayOnScreen();
-
     for (int i = enemies.size() - 1; i >= 0; i--) {
       Enemy e = enemies.get(i);
       e.track(player.pos);
@@ -203,7 +196,6 @@ void draw() {
       if (e.trailHit(player.pos, 64)) {
         player.health -= 2;
       }
-
       for (int h = e.enemyProj.size() - 1; h >= 0; h--) {
         Projectile pe = e.enemyProj.get(h);
         if (player.isHite(pe)) {
@@ -211,7 +203,6 @@ void draw() {
           e.enemyProj.remove(h);
         }
       }
-
       for (int j = playerProj.size() - 1; j >= 0; j--) {
         Projectile p = playerProj.get(j);
         if (p.isHit(e)) {
@@ -231,13 +222,12 @@ void draw() {
         }
       }
       if (e.health <= 0) {
+        enemies.remove(i);
         if (random(1) < 0.4) {
           items.add(new Item(int(e.pos.x), int(e.pos.y), this));
         }
-        enemies.remove(i);
       }
     }
-
     updatePlayerProjectiles();
     for (int i = items.size() - 1; i >= 0; i--) {
       Item it = items.get(i);
@@ -246,7 +236,7 @@ void draw() {
         items.remove(i);
       }
     }
-    if (enemies.size() == 0) {
+    if (enemies.size() == 0 && !bossBattle && lvl <=5) {
       room.display();
       if (room.isFall(player)) {
         room.roomCount++;
@@ -255,20 +245,17 @@ void draw() {
       }
     }
   }
-
   player.display();
   for (Enemy e : enemies) {
     e.display();
   }
-  for (Item i : items) {
-    i.display();
-  }
   for (Projectile p : playerProj) {
     p.display();
   }
-
+  for (Item i : items) {
+    i.display();
+  }
   infoPanel();
-
   if (transition) {
     screen('l');
   } else if (isPaused) {
@@ -276,13 +263,11 @@ void draw() {
   } else if (menu) {
     screen('m');
   }
-
   if (player.health <= 0) {
     isDead = true;
     screen('d');
   }
 }
-
 void updatePlayerProjectiles() {
   for (int j = playerProj.size() - 1; j >= 0; j--) {
     Projectile p = playerProj.get(j);
