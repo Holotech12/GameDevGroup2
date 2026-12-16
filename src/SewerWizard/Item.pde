@@ -9,19 +9,22 @@ class Item {
   Item(int x, int y, PApplet parent) {
     this.x = x;
     this.y = y;
-    float r = int(random(1, 5));
-    if (r==1) {
+    float chance = random(1);
+    if (chance < 0.6) {
       type = 'a';
       book = new Gif(parent, "book1.gif");
-    } else if (r==2) {
+    } else if (chance < 0.8) {
       type = 'b';
       book = new Gif(parent, "book2.gif");
-    } else if (r==3) {
+    } else {
       type = 'c';
       book = new Gif(parent, "book3.gif");
     }
+    book.loop();
   }
   void display() {
+    imageMode(CENTER);
+    image(book, x, y);
   }
   void funct(Wizard w){
     if (type=='a') {
