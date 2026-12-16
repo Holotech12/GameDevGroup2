@@ -52,7 +52,7 @@ Required libraries: gifAnimation, Sound
 ## Class Assignment
 SewerWizard/main tab - Olivia
 
-Wizard & Projectile - Karlyn
+Wizard & Projectile & Room & Boss - Karlyn
 
 Item - Paul
 
