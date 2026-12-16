@@ -14,7 +14,7 @@ class Wizard{
     this.x = x;
     this.y = y;
     health = 100;
-    speed = 3;
+    speed = 5;
     pos = new PVector(x, y);
     wleft = new Gif(parent, "WizardLeft.gif");
     wright = new Gif(parent, "WizardRight.gif");
