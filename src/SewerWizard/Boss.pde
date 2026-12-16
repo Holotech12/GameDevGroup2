@@ -15,7 +15,7 @@ class Boss {
   SoundFile sneeze, slash;
   Boss(PApplet parent) {
     pos = new PVector(width/2, 100);
-    health = 800;
+    health = 400;
     dmg = 10;
     speed = 1;
     orientation = 3;
@@ -162,7 +162,7 @@ class Boss {
     rect(pos.x-50, pos.y-65, 100, 10);  
     fill(50, 255, 50);
     rect(pos.x-50, pos.y-65,
-    constrain(health / 800.0, 0, 1) * 100, 10);
+    constrain(health / 400.0, 0, 1) * 100, 10);
     // hitbox for debugging
     if (isSlashing) {
       PVector hitPos = getHitboxPos();
