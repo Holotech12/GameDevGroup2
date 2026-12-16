@@ -11,7 +11,7 @@ class Enemy {
   float trailRadius = 15;  // size of node
   ArrayList<Projectile> enemyProj = new ArrayList<Projectile>();
   PImage skull;
-  SoundFile dash, shoot, slimeTrail;
+  SoundFile sound;
   Timer cooldown;
   Timer damageCd = new Timer(1000);
   Timer trailDuration;
@@ -147,6 +147,7 @@ class Spider extends Enemy {
     dashFrms = 0;
     dashMaxFrms = 30;
     orientation = 0;
+    sound = new SoundFile(parent, "dash.mp3");
     turnFrames[0] = new Gif(parent, "dashenemyl.gif");
     turnFrames[1] = new Gif(parent, "dashenemyr.gif");
     turnFrames[2] = new Gif(parent, "dashenemya.gif");
@@ -158,6 +159,7 @@ class Spider extends Enemy {
 
   @Override
     void attack(Wizard w) {
+    sound.play();
     dashDir = PVector.sub(w.pos, pos);
     dashDir.normalize();
     isDashing = true;
@@ -179,6 +181,7 @@ class Slime extends Enemy {
     cooldown.start();
     dmg = 2;
     orientation = 0;
+    sound = new SoundFile(parent, "trail.mp3");
     turnFrames[0] = new Gif(parent, "trailenemyl.gif");
     turnFrames[1] = new Gif(parent, "trailenemyr.gif");
     turnFrames[2] = new Gif(parent, "trailenemya.gif");
@@ -189,6 +192,7 @@ class Slime extends Enemy {
   }
   @Override
     void attack(Wizard w) {
+    sound.play();
     trail.clear();// clear list
     isTrailing = true;
     trailDuration.start();
@@ -216,6 +220,7 @@ class Spitter extends Enemy {
     cooldown.start();
     dmg = lvl*2;
     orientation = 0;
+    sound = new SoundFile(parent, "projectileEnemy.mp3");
     turnFrames[0] = new Gif(parent, "spitterl.gif");
     turnFrames[1] = new Gif(parent, "spitterr.gif");
     turnFrames[2] = new Gif(parent, "spittera.gif");
@@ -227,6 +232,7 @@ class Spitter extends Enemy {
 
   @Override
     void attack(Wizard w) {
+    sound.play();
     fireTime = millis();
     enemyProj.add(new Projectile(pos.x, pos.y, orientation, 1, "enemy", SewerWizard.this));
     cooldown.start();
