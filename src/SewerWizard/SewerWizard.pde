@@ -5,6 +5,7 @@ import processing.sound.*;
 Wizard player;
 ArrayList<Enemy> enemies = new ArrayList<Enemy>();
 ArrayList<Projectile> playerProj = new ArrayList<Projectile>();
+ArrayList<Item> items = new ArrayList<Item>();
 
 int clickCount = 0, hitTime, lvl = 1, piercePower = 1, enemyType;
 boolean isPaused = false, startScreen = true, isDead = false, transition = false, menu = false, bossBattle = false;
@@ -59,6 +60,7 @@ void startLevel(int currlev) {
   if (currlev < 5) {
     bg = room.bgList[currlev - 1];
     enemies.clear();
+    items.clear();
     playerProj.clear();
     if (player == null) {
       player = new Wizard(width / 2, height / 2, this);
@@ -98,8 +100,8 @@ void restart() {
 
 void mousePressed() {
   if (isDead &&
-      mouseX >= bx - bw / 2 && mouseX <= bx + bw / 2 &&
-      mouseY >= by - bh / 2 && mouseY <= by + bh / 2) {
+    mouseX >= bx - bw / 2 && mouseX <= bx + bw / 2 &&
+    mouseY >= by - bh / 2 && mouseY <= by + bh / 2) {
     restart();
     return;
   }
@@ -158,7 +160,7 @@ void draw() {
     rat.display();
     rat.track(player.pos);
     infoPanel();
-    if (rat.canAttack(player)){
+    if (rat.canAttack(player)) {
       rat.attack();
     }
     for (int j =0; j <playerProj.size(); j++) {
@@ -166,9 +168,9 @@ void draw() {
       if (p.isOffScreen()) {
         playerProj.remove(p);
       }
-      if (p.isHit(rat)){
+      if (p.isHit(rat)) {
         rat.health -= p.damage;
-        if (p.power >= 0){
+        if (p.power >= 0) {
           playerProj.remove(p);
         }
       }
@@ -228,14 +230,22 @@ void draw() {
           }
         }
       }
-
       if (e.health <= 0) {
+        if (random(1) < 0.4) {
+          items.add(new Item(int(e.pos.x), int(e.pos.y), this));
+        }
         enemies.remove(i);
       }
     }
 
     updatePlayerProjectiles();
-
+    for (int i = items.size() - 1; i >= 0; i--) {
+      Item it = items.get(i);
+      if (it.isHit(player)) {
+        it.funct(player);
+        items.remove(i);
+      }
+    }
     if (enemies.size() == 0) {
       room.display();
       if (room.isFall(player)) {
@@ -249,6 +259,9 @@ void draw() {
   player.display();
   for (Enemy e : enemies) {
     e.display();
+  }
+  for (Item i : items) {
+    i.display();
   }
   for (Projectile p : playerProj) {
     p.display();
@@ -326,7 +339,7 @@ void keyPressed() {
   }
   if (!isPaused && !transition && !isDead && !menu) {
     if (key == 'a' || key == 'A' || key == 'd' || key == 'D' ||
-        key == 'w' || key == 'W' || key == 's' || key == 'S') {
+      key == 'w' || key == 'W' || key == 's' || key == 'S') {
       player.pressed = true;
     }
     if (key == CODED) {
@@ -383,5 +396,4 @@ void infoPanel() {
   rect(20, 20, constrain(player.health * 2, 0, 200), 30);
   imageMode(CENTER);
   image(barframe, 120, 35);
-  
 }
