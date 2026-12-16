@@ -1,5 +1,6 @@
 // Karlyn Tran
 import gifAnimation.*;
+import processing.sound.*;  
 class Wizard{
   PVector pos;
   int freezeFrame, castFrame;
@@ -9,6 +10,7 @@ class Wizard{
   int x,y,size,speed,health;
   boolean pressed = false, moveLeft, moveRight, moveUp, moveDown, isCasting;
   Gif wleft, wright, wforward, wback, currentgif;
+  SoundFile shoot;
   Wizard(int x, int y, PApplet parent){
     this.x = x;
     this.y = y;
