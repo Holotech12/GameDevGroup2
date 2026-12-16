@@ -15,13 +15,15 @@ class Boss {
   SoundFile sneeze, slash;
   Boss(PApplet parent) {
     pos = new PVector(width/2, 100);
-    health = 8;
+    health = 800;
     dmg = 10;
     speed = 1;
     orientation = 3;
     attackCd = new Timer(1200);
     dmgCd = new Timer(700);
     attackCd.start();
+    sneeze = new SoundFile(parent, "sneeze.mp3");
+    slash = new SoundFile(parent, "slash.mp3");
     walkFrames[0] = new Gif(parent, "ratwalkl.gif");
     walkFrames[1] = new Gif(parent, "ratwalkr.gif");
     walkFrames[2] = new Gif(parent, "ratwalka.gif");
@@ -71,6 +73,7 @@ class Boss {
 
   void startSlash() {
     if (isSlashing || isSneezing) return;
+    slash.play();
     isSlashing = true;
     attackStart = millis();
     attackCd.start();
@@ -98,12 +101,11 @@ class Boss {
 
   void startSneeze() {
     if (isSlashing || isSneezing) return;
+    sneeze.play();
     isSneezing = true;
     sneezeFired = false;
     attackStart = millis();
-
     attackCd.start();
-
     currentGif = sneezeFrames[orientation];
     currentGif.play();
   }
