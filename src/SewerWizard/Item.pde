@@ -30,7 +30,7 @@ class Item {
     if (type=='a') {
        w.health+=15;
     } else if (type =='b'){
-      w.health += 45;
+      w.speed += 1;
     } else {
       piercePower+=1;
     }
