@@ -5,8 +5,8 @@ Wizard player;
 ArrayList<Enemy> enemies = new ArrayList<Enemy>();
 ArrayList<Projectile> playerProj = new ArrayList<Projectile>();
 ArrayList<Item> items = new ArrayList<Item>();
-int clickCount = 0, hitTime, lvl = 1, piercePower = 1, enemyType;
-boolean isPaused = false, startScreen = true, isDead = false, transition = false, menu = false, bossBattle = false;
+int clickCount = 0, hitTime, lvl = 4, piercePower = 1, enemyType;
+boolean win, isPaused = false, startScreen = true, isDead = false, transition = false, menu = false, bossBattle = false;
 PImage bg;
 float bx, by = 526, bh = 40, bw = 190;
 Timer wProj, castCount;
@@ -83,6 +83,7 @@ void restart() {
   transition = false;
   menu = false;
   bossBattle = false;
+  win = false;
   enemies.clear();
   playerProj.clear();
   room.roomCount = 0;
@@ -101,19 +102,22 @@ void mousePressed() {
     mouseY >= by - bh / 2 && mouseY <= by + bh / 2) {
     restart();
     return;
-  }
+  } else if (win &&
+    mouseX >= bx - bw / 2 && mouseX <= bx + bw / 2 &&
+    mouseY >= by - bh / 2 && mouseY <= by + bh / 2) {
+    restart();
+    return;
+    }
   if (transition) {
     transition = false;
     return;
   }
   if (isPaused || isDead) return;
-
   float playerx = player.pos.x;
   float playery = player.pos.y;
   player.isCasting = true;
   clickCount++;
   castCount.start();
-
   if (player.freezeFrame == 0) {
     playerx -= 60;
   } else if (player.freezeFrame == 1) {
@@ -146,7 +150,7 @@ void draw() {
     return;
   }
   background(bg);
-  if (bossBattle && !isDead) {
+  if (bossBattle && !isDead && !win && !transition && !isPaused) {
     //    background(bg);
     player.updatePosition();
     player.stayOnScreen();
@@ -179,10 +183,11 @@ void draw() {
     }
     if (rat.health <= 0) {
       bossBattle = false;
+      win = true;
     }
   }
 
-  if (!isPaused && !transition && !isDead && !menu) {
+  if (!isPaused && !transition && !isDead && !menu && !win) {
     player.updatePosition();
     player.stayOnScreen();
     for (int i = enemies.size() - 1; i >= 0; i--) {
@@ -238,7 +243,7 @@ void draw() {
         items.remove(i);
       }
     }
-    if (enemies.size() == 0 && !bossBattle && lvl <=5) {
+    if (enemies.size() == 0 && !bossBattle && lvl <= 4) {
       room.display();
       if (room.isFall(player)) {
         room.roomCount++;
@@ -264,6 +269,8 @@ void draw() {
     screen('p');
   } else if (menu) {
     screen('m');
+  } else if (win){
+      screen('w');
   }
   if (player.health <= 0 && !isDead) {
     bgmusic.stop();
@@ -305,6 +312,9 @@ void screen(char type) {
   case 'm':
     menu();
     break;
+  case 'w':
+  winn();
+  break;
   }
 }
 
@@ -350,6 +360,17 @@ void keyReleased() {
 void death() {
   fill(245, 73, 39);
   text("GAME OVER", width / 2, height / 2 - 30);
+  rectMode(CENTER);
+  rect(bx, by, bw + 10, bh + 10);
+  fill(0, 0, 0, 200);
+  rect(bx, by, bw, bh);
+  fill(255);
+  textSize(24);
+  text("Restart", bx, by);
+}
+void winn(){
+  fill(245, 240, 5);
+  text("YOU WIN", width / 2, height / 2 - 30);
   rectMode(CENTER);
   rect(bx, by, bw + 10, bh + 10);
   fill(0, 0, 0, 200);
