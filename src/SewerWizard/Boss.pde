@@ -1,5 +1,6 @@
-
+//Karlyn Tran
 import gifAnimation.*;
+import processing.sound.*;
 class Boss {
   Timer attackCd, dmgCd;
   PVector pos;
@@ -11,9 +12,10 @@ class Boss {
   Gif[] slashFrames = new Gif[4];
   Gif[] sneezeFrames = new Gif[4];
   Gif currentGif;
+  SoundFile sneeze, slash;
   Boss(PApplet parent) {
     pos = new PVector(width/2, 100);
-    health = 800;
+    health = 8;
     dmg = 10;
     speed = 1;
     orientation = 3;
@@ -155,7 +157,7 @@ class Boss {
     // healthbar
     rectMode(CORNER);
     fill(255, 100, 100);
-    rect(pos.x-50, pos.y-65, 100, 10);
+    rect(pos.x-50, pos.y-65, 100, 10);  
     fill(50, 255, 50);
     rect(pos.x-50, pos.y-65,
     constrain(health / 800.0, 0, 1) * 100, 10);
